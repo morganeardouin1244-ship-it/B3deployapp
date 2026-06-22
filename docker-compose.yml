@@ -1,0 +1,31 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: deploylab_app
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: "postgresql://symfony:password@db:5432/deploylab?serverVersion=16&charset=utf8"
+
+  db:
+    image: postgres:16
+    container_name: deploylab_db
+    restart: always
+    environment:
+      POSTGRES_DB: deploylab
+      POSTGRES_USER: symfony
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
